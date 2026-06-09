@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netflix World - The Ultimate Theme Park Experience</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --red: #E50914;
+    --black: #141414;
+    --dark-gray: #1a1a1a;
+    --mid-gray: #2a2a2a;
+    --white: #ffffff;
+    --gold: #f5c518;
+    --font: 'Segoe UI', Arial, sans-serif;
+  }
+  body { font-family: var(--font); background: var(--black); color: var(--white); min-height: 100vh; }
+  header {
+    padding: 18px 40px; display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+    background-color: rgba(0,0,0,0.95); border-bottom: 2px solid var(--red);
+  }
+  .logo { font-size: 2rem; font-weight: 900; color: var(--red); letter-spacing: -1px; text-transform: uppercase; }
+  .logo span { color: var(--white); }
+  nav {
+    background: var(--dark-gray); padding: 0 20px; display: flex; gap: 0;
+    overflow-x: auto; border-bottom: 1px solid #333; scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    background: none; border: none; color: #aaa; padding: 14px 18px; cursor: pointer;
+    font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+    white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.2s; font-family: var(--font);
+  }
+  nav button:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+  nav button.active { color: var(--red); border-bottom-color: var(--red); }
+  .page { display: none; }
+  .page.active { display: block; }
+  .hero {
+    width: 100%; height: 340px; position: relative; overflow: hidden;
+    display: flex; align-items: flex-end; padding: 40px;
+  }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+  .hero-text { position: relative; z-index: 2; }
+  .hero-text h1 { font-size: 2.8rem; font-weight: 900; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+  .hero-text p { font-size: 1.1rem; color: #ccc; margin-top: 8px; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+  .red-tag {
+    display: inline-block; background: var(--red); color: white; font-size: 11px;
+    font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .section { padding: 40px; max-width: 1100px; margin: 0 auto; }
+  .section h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 20px; color: var(--white); }
+  .section h2 span { color: var(--red); }
+  .section h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; color: var(--gold); }
+  .section p { color: #bbb; line-height: 1.7; font-size: 15px; margin-bottom: 12px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 24px 0; }
+  .card { background: var(--mid-gray); border-radius: 10px; overflow: hidden; border: 1px solid #333; transition: transform 0.2s, border-color 0.2s; }
+  .card:hover { transform: translateY(-4px); border-color: var(--red); }
+  .card img { width: 100%; height: 160px; object-fit: cover; }
+  .card-body { padding: 16px; }
+  .card-body h4 { font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+  .card-body p { font-size: 13px; color: #999; line-height: 1.5; margin: 0; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 24px 0; }
+  .stat-box { background: var(--mid-gray); border-radius: 10px; padding: 20px; text-align: center; border: 1px solid #333; }
+  .stat-box .num { font-size: 2rem; font-weight: 900; color: var(--red); line-height: 1; }
+  .stat-box .label { font-size: 12px; color: #999; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .timeline { margin: 24px 0; }
+  .tl-item { display: flex; gap: 20px; margin-bottom: 24px; align-items: flex-start; }
+  .tl-dot {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--red); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: white;
+  }
+  .tl-content h4 { font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+  .tl-content p { font-size: 14px; color: #aaa; margin: 0; line-height: 1.6; }
+  .divider { height: 1px; background: linear-gradient(to right, transparent, #444, transparent); margin: 40px 0; }
+  .highlight {
+    background: linear-gradient(135deg, rgba(229,9,20,0.15), rgba(229,9,20,0.05));
+    border-left: 4px solid var(--red); border-radius: 0 10px 10px 0; padding: 20px 24px; margin: 24px 0;
+  }
+  .highlight h4 { font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+  .highlight p { font-size: 14px; color: #bbb; margin: 0; line-height: 1.6; }
+  .aida-poster {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a0000 50%, #0a0a0a 100%);
+    border: 2px solid var(--red); border-radius: 16px; padding: 50px 40px;
+    text-align: center; position: relative; overflow: hidden; margin: 30px 0;
+  }
+  .aida-poster::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(229,9,20,0.08) 0%, transparent 60%); pointer-events: none;
+  }
+  .aida-poster .poster-logo { font-size: 3.5rem; font-weight: 900; color: var(--red); letter-spacing: -2px; line-height: 1; }
+  .aida-poster .poster-logo span { color: white; }
+  .aida-poster .tagline { font-size: 1.1rem; color: #ccc; margin: 12px 0 30px; letter-spacing: 1px; }
+  .aida-section { margin: 16px 0; padding: 16px; border-radius: 10px; border: 1px solid #333; text-align: left; background: rgba(255,255,255,0.03); }
+  .aida-label { font-size: 11px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; }
+  .aida-section h3 { font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 6px; }
+  .aida-section p { font-size: 14px; color: #bbb; margin: 0; line-height: 1.6; }
+  .aida-poster .cta-btn {
+    display: inline-block; margin-top: 24px; background: var(--red); color: white;
+    font-size: 1rem; font-weight: 700; padding: 14px 40px; border-radius: 6px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .aida-poster .shows-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+  .show-badge { background: rgba(229,9,20,0.15); border: 1px solid var(--red); border-radius: 20px; padding: 6px 16px; font-size: 13px; font-weight: 600; color: white; }
+  .data-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  .data-table th { background: var(--red); color: white; padding: 12px 16px; text-align: left; font-weight: 700; }
+  .data-table td { padding: 12px 16px; border-bottom: 1px solid #333; color: #bbb; }
+  .data-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+  .data-table tr:hover td { background: rgba(229,9,20,0.08); }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+  .photo-grid img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333; }
+  .photo-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .pill { background: var(--mid-gray); border: 1px solid #444; border-radius: 20px; padding: 6px 16px; font-size: 13px; color: #ccc; }
+  .pill.red { background: rgba(229,9,20,0.15); border-color: var(--red); color: white; }
+  .icon-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 24px 0; }
+  .icon-item { display: flex; align-items: flex-start; gap: 14px; background: var(--mid-gray); padding: 18px; border-radius: 10px; border: 1px solid #333; }
+  .icon-item .icon-circle {
+    width: 40px; height: 40px; border-radius: 50%; background: rgba(229,9,20,0.2);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .icon-item h5 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .icon-item p { font-size: 13px; color: #888; margin: 0; line-height: 1.5; }
+  .hero-bg-1 { background: linear-gradient(135deg, #8B0000 0%, #141414 100%); }
+  .hero-bg-2 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #141414 100%); }
+  .hero-bg-3 { background: linear-gradient(135deg, #1a3a2a 0%, #141414 100%); }
+  .hero-bg-4 { background: linear-gradient(135deg, #1a1a00 0%, #141414 100%); }
+  .hero-bg-5 { background: linear-gradient(135deg, #2a0020 0%, #141414 100%); }
+  .hero-bg-6 { background: linear-gradient(135deg, #001a2a 0%, #141414 100%); }
+  .hero-bg-7 { background: linear-gradient(135deg, #1a1200 0%, #141414 100%); }
+  .hero-bg-8 { background: linear-gradient(135deg, #0a1a0a 0%, #141414 100%); }
+  .two-col-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 24px 0; align-items: start; }
+  @media (max-width: 700px) {
+    .section { padding: 24px 16px; }
+    .hero { height: 220px; padding: 20px; }
+    .hero-text h1 { font-size: 1.8rem; }
+    nav button { padding: 12px 12px; font-size: 11px; }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col-layout { grid-template-columns: 1fr; }
+    .aida-poster { padding: 30px 20px; }
+    .aida-poster .poster-logo { font-size: 2.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Netflix<span> World</span></div>
+  <div style="color:#888; font-size:13px; margin-left:8px;">The Park. The Experience. The World.</div>
+</header>
+
+<nav id="mainnav">
+  <button class="active" onclick="showPage('p1',this)">🏢 Company Background</button>
+  <button onclick="showPage('p2',this)">🎢 Proposed Product or Service</button>
+  <button onclick="showPage('p3',this)">📅 Implementation Strategy</button>
+  <button onclick="showPage('p4',this)">📊 Economic & Financial Analysis</button>
+  <button onclick="showPage('p5',this)">📣 Marketing Plan</button>
+  <button onclick="showPage('p6',this)">⚙️ Operations Plan</button>
+  <button onclick="showPage('p7',this)">👥 Human Resources Plan</button>
+  <button onclick="showPage('p8',this)">🌿 Corporate Social Responsibility</button>
+</nav>
+
+<!-- PAGE 1: COMPANY BACKGROUND -->
+<div id="p1" class="page active">
+  <div class="hero hero-bg-1">
+    <img src="https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=1200&q=80" alt="Netflix streaming" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Company Background</div>
+      <h1>Who Is Netflix?</h1>
+      <p>Started with DVDs. Now runs the world.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">260M+</div><div class="label">Global Subscribers</div></div>
+      <div class="stat-box"><div class="num">$38B</div><div class="label">Annual Revenue</div></div>
+      <div class="stat-box"><div class="num">190+</div><div class="label">Countries</div></div>
+      <div class="stat-box"><div class="num">1997</div><div class="label">Year Founded</div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>The <span>Netflix</span> Story</h2>
+    <div class="two-col-layout">
+      <div>
+        <h3>How It Started</h3>
+        <p>Reed Hastings and Marc Randolph started Netflix in 1997 as a DVD-by-mail service in California. The main selling point was no late fees, which was a big deal at the time. In 2007 they launched streaming and that changed everything.</p>
+        <p>Now Netflix makes its own shows and movies. Stranger Things, Squid Game, and Money Heist all started on Netflix and became massive worldwide. The company spends billions every year just on content.</p>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=600&q=80" alt="Netflix app on phone" style="width:100%; border-radius:12px; border:1px solid #333;">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Current <span>Operations</span></h2>
+    <div class="photo-grid">
+      <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=400&q=80" alt="Streaming" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=400&q=80" alt="Netflix interface" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=400&q=80" alt="Entertainment" onerror="this.style.display='none'">
+    </div>
+
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">📺</div>
+        <div><h5>Streaming</h5><p>Movies, shows, documentaries, and stand-up all in one place on demand</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🎮</div>
+        <div><h5>Mobile Games</h5><p>Netflix includes mobile games free with your subscription</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🎬</div>
+        <div><h5>Original Content</h5><p>Netflix produces its own shows in 50+ languages worldwide</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🌍</div>
+        <div><h5>Global Reach</h5><p>Available in 190+ countries with content in dozens of languages</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Mission <span>&</span> Vision</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+      <div class="highlight">
+        <h4>Mission</h4>
+        <p>Netflix's mission is "to entertain the world." They want to make content so good that people keep coming back, no matter where they live.</p>
+      </div>
+      <div class="highlight">
+        <h4>Vision</h4>
+        <p>Netflix wants to be the go-to place for great storytelling with no limits on language, country, or format.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: PROPOSED PRODUCT OR SERVICE -->
+<div id="p2" class="page">
+  <div class="hero hero-bg-2">
+    <img src="https://images.unsplash.com/photo-1568515387631-8b650bbcdb90?w=1200&q=80" alt="Theme park" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Proposed Product or Service</div>
+      <h1>Welcome to Netflix World</h1>
+      <p>Your favorite shows, but in real life</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>What Is <span>Netflix World?</span></h2>
+    <p>Netflix World is a theme park chain where fans can walk into their favorite Netflix shows. It's basically Universal Studios but every ride, game, and restaurant is based on a Netflix original. Each zone is designed around a different show so guests feel like they are actually inside it.</p>
+
+    <div class="photo-grid">
+      <img src="https://images.unsplash.com/photo-1527004013197-933c4bb611b3?w=400&q=80" alt="Roller coaster" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1503095396549-807759245b35?w=400&q=80" alt="Theme park night" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1595956553066-fe24a8c33395?w=400&q=80" alt="Park ride" onerror="this.style.display='none'">
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>The Four <span>Zones</span></h2>
+    <div class="card-grid">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1635863138275-d9b33299680b?w=400&q=80" alt="Dark tunnel" onerror="this.style.display='none'">
+        <div class="card-body">
+          <h4>Hawkins Zone (Stranger Things)</h4>
+          <p>Enter the Upside Down, ride the Mind Flayer coaster, and escape Hawkins Lab in a live challenge room.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80" alt="Competition" onerror="this.style.display='none'">
+        <div class="card-body">
+          <h4>The Arena (Squid Game)</h4>
+          <p>Play real versions of the Squid Game challenges like Red Light Green Light, Dalgona, and the Glass Bridge, all safe and with prizes.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1577793499451-b2bfddc30f22?w=400&q=80" alt="Heist" onerror="this.style.display='none'">
+        <div class="card-body">
+          <h4>La Casa (Money Heist)</h4>
+          <p>Do a heist escape room, ride through the Royal Mint, and wear the red suit and Dali mask as part of the experience.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=400&q=80" alt="Dark forest" onerror="this.style.display='none'">
+        <div class="card-body">
+          <h4>Winden Forest (Dark)</h4>
+          <p>A time-travel maze where every turn leads to a different era. Great for fans of the show who want to experience the mystery in person.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Why This Makes <span>Sense</span></h2>
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">👥</div>
+        <div><h5>Huge Fan Base</h5><p>Netflix has 260 million subscribers who already love these shows</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">💰</div>
+        <div><h5>New Revenue</h5><p>Theme parks bring in money from tickets, food, hotels, and merchandise</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🏰</div>
+        <div><h5>Already Works</h5><p>Disney and Universal both built successful parks using their own IP</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">📢</div>
+        <div><h5>Promotes Shows</h5><p>The park can tease new seasons and upcoming shows to get people more excited</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: IMPLEMENTATION STRATEGY -->
+<div id="p3" class="page">
+  <div class="hero hero-bg-3">
+    <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200&q=80" alt="Construction" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Implementation Strategy</div>
+      <h1>How We Build It</h1>
+      <p>The 5-year plan from idea to opening day</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>The <span>Plan</span></h2>
+    <p>Netflix World will open its first location in Orlando, Florida after a 5-year construction and planning period. Here is how it breaks down year by year.</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">Y1</div>
+        <div class="tl-content">
+          <h4>Year 1 - Planning and Approvals (2025-2026)</h4>
+          <p>Hire a leadership team, buy land in Orlando, and partner with a theme park design company. Get all the permits and approvals from the city.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">Y2</div>
+        <div class="tl-content">
+          <h4>Year 2 - Construction Starts (2026-2027)</h4>
+          <p>Break ground on the park. Start building the Hawkins Zone and The Arena first. Hire over 2,000 construction workers.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">Y3</div>
+        <div class="tl-content">
+          <h4>Year 3 - Build and Test (2027-2028)</h4>
+          <p>Finish all four zones. Install the ride systems, AR/VR tech, and game stations. Start hiring park staff and testing rides with small groups.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">Y4</div>
+        <div class="tl-content">
+          <h4>Year 4 - Soft Launch (2028-2029)</h4>
+          <p>Open the park at limited capacity to collect feedback. Launch VIP packages and partner hotels nearby. Start planning international locations.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">Y5</div>
+        <div class="tl-content">
+          <h4>Year 5 - Grand Opening (2029-2030)</h4>
+          <p>Full public opening with a big event. Start building parks in other countries. New zones get added every few years as new shows come out.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Resources <span>Needed</span></h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-body"><h4>💰 Money</h4><p>Around $3-4 billion from Netflix's existing funds and outside investors.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🏗️ Land</h4><p>100+ acres in Orlando near the Disney and Universal corridor.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🎭 Design Partners</h4><p>Theme park design firms, show writers, and tech companies for AR and VR.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>👷 Workers</h4><p>2,000+ construction workers during the build, then 5,000+ park staff once open.</p></div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <h4>Risks</h4>
+      <p>The biggest risks are construction going over budget, tourism slowing down, and shows losing popularity. To deal with this, the zones are designed to be updated or swapped out without rebuilding the whole park.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: ECONOMIC AND FINANCIAL ANALYSIS -->
+<div id="p4" class="page">
+  <div class="hero hero-bg-4">
+    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=80" alt="Finance" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Economic & Financial Analysis</div>
+      <h1>The Money Side</h1>
+      <p>Industry trends, competition, and projected revenue</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Industry <span>Trends</span></h2>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">$70B+</div><div class="label">Global Theme Park Revenue (2024)</div></div>
+      <div class="stat-box"><div class="num">6%</div><div class="label">Annual Growth Rate</div></div>
+      <div class="stat-box"><div class="num">500M+</div><div class="label">Park Visits Per Year</div></div>
+      <div class="stat-box"><div class="num">$100+</div><div class="label">Avg Spend Per Visitor</div></div>
+    </div>
+    <p>The theme park industry makes over $70 billion a year and keeps growing. Parks built around popular franchises like Harry Potter and Marvel are doing better than traditional parks. That trend works in Netflix World's favor.</p>
+
+    <div class="divider"></div>
+
+    <h2>Competitive <span>Analysis</span></h2>
+    <table class="data-table">
+      <thead>
+        <tr><th>Company</th><th>Park</th><th>Visitors/Year</th><th>Revenue</th><th>Netflix World Advantage</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Disney</td><td>Walt Disney World</td><td>~58M</td><td>~$9B</td><td>Edgier content for teens and adults</td></tr>
+        <tr><td>Universal</td><td>Universal Studios</td><td>~50M</td><td>~$7B</td><td>International shows with global fans</td></tr>
+        <tr><td>Warner Bros.</td><td>WB World Dubai</td><td>~5M</td><td>~$500M</td><td>Real interactive game challenges</td></tr>
+        <tr><td><strong>Netflix World</strong></td><td><strong>Orlando (projected)</strong></td><td><strong>30M+</strong></td><td><strong>$3B+</strong></td><td><strong>First park based on streaming IP</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <h2>Target <span>Market</span></h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-body"><h4>🧒 Kids and Families (Ages 6-14)</h4><p>Younger fans of Stranger Things who want rides and character experiences.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🎮 Teens and Young Adults (Ages 15-30)</h4><p>The main audience for Squid Game, Money Heist, and Dark who want intense and shareable experiences.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🌍 International Tourists</h4><p>Netflix fans from Korea, Spain, Germany and more who will travel to experience their favorite shows.</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Costs and <span>Revenue</span></h2>
+    <div class="two-col-layout">
+      <div>
+        <h3>Estimated Startup Costs</h3>
+        <table class="data-table">
+          <thead><tr><th>Category</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td>Land</td><td>$400M</td></tr>
+            <tr><td>Construction</td><td>$1.8B</td></tr>
+            <tr><td>Ride Technology</td><td>$600M</td></tr>
+            <tr><td>Hiring and Training</td><td>$150M</td></tr>
+            <tr><td>Marketing</td><td>$200M</td></tr>
+            <tr><td>Year 1 Operations</td><td>$250M</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>~$3.4B</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Projected Revenue</h3>
+        <table class="data-table">
+          <thead><tr><th>Source</th><th>Year 1 Estimate</th></tr></thead>
+          <tbody>
+            <tr><td>Tickets (30M x $120)</td><td>$3.6B</td></tr>
+            <tr><td>Merchandise</td><td>$400M</td></tr>
+            <tr><td>Food and Drinks</td><td>$300M</td></tr>
+            <tr><td>Hotel Stays</td><td>$250M</td></tr>
+            <tr><td>VIP Packages</td><td>$150M</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>~$4.7B</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <h4>Break-Even</h4>
+      <p>Netflix World is expected to break even within 3-4 years of opening and start making over $1 billion in profit per year by Year 6.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5: MARKETING PLAN -->
+<div id="p5" class="page">
+  <div class="hero hero-bg-5">
+    <img src="https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?w=1200&q=80" alt="Marketing" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Marketing Plan</div>
+      <h1>Getting People Excited</h1>
+      <p>Branding, pricing, and how we promote it</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Brand <span>Identity</span></h2>
+    <div class="two-col-layout">
+      <div>
+        <h3>Look and Feel</h3>
+        <p>Netflix World uses Netflix's existing red and black look but adds a more exciting, theme-park energy to it. Bold fonts, dramatic lighting, and show-specific visuals in each zone make the brand feel fun and immersive.</p>
+        <h3 style="margin-top:20px;">Taglines</h3>
+        <div class="pill-list">
+          <span class="pill red">"Step Into the Story"</span>
+          <span class="pill red">"The Park. The Experience. The World."</span>
+          <span class="pill red">"Watch It. Live It. Be It."</span>
+        </div>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=500&q=80" alt="Theme park entrance" style="width:100%; border-radius:12px; border:1px solid #333;">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Pricing <span>Strategy</span></h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-body">
+          <h4>🎟️ Standard Day Pass</h4>
+          <p><strong style="color:#e50914; font-size:1.5rem;">$120</strong></p>
+          <p>Full park access for the day, all 4 zones included.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h4>👑 VIP All-Access</h4>
+          <p><strong style="color:#f5c518; font-size:1.5rem;">$250</strong></p>
+          <p>Skip the lines, get exclusive rooms, merch package, and character meet and greets.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h4>📅 Annual Pass</h4>
+          <p><strong style="color:#2ecc71; font-size:1.5rem;">$699</strong></p>
+          <p>Unlimited visits, 20% off food and merch, and early access to new zones.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h4>🎁 Netflix Bundle</h4>
+          <p><strong style="color:#9b59b6; font-size:1.5rem;">$149</strong></p>
+          <p>Day pass plus 6 months of Netflix Premium. Good for gifts.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Promotional <span>Strategy</span></h2>
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">📱</div>
+        <div><h5>Social Media</h5><p>TikTok, YouTube, and Instagram campaigns with teasers, construction clips, and creator partnerships</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🎬</div>
+        <div><h5>Netflix Platform</h5><p>Park trailers and previews promoted directly to Netflix's 260 million subscribers through the app</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">⭐</div>
+        <div><h5>Grand Opening Event</h5><p>Cast members, influencers, and press all invited to opening weekend with a global livestream</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🤝</div>
+        <div><h5>Travel Partnerships</h5><p>Deals with airlines and hotels for Netflix World vacation packages</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>AIDA <span>Poster</span></h2>
+    <p>This poster uses the AIDA format to bring people from awareness all the way to buying a ticket.</p>
+
+    <div class="aida-poster">
+      <div class="poster-logo">NETFLIX<span> WORLD</span></div>
+      <div class="tagline">The Theme Park Built for Fans</div>
+      <div class="shows-row">
+        <span class="show-badge">STRANGER THINGS</span>
+        <span class="show-badge">SQUID GAME</span>
+        <span class="show-badge">MONEY HEIST</span>
+        <span class="show-badge">DARK</span>
+      </div>
+      <div class="aida-section">
+        <div class="aida-label">A - Attention</div>
+        <h3>Your Favorite Shows Are Now a Real Place</h3>
+        <p>Ride the Mind Flayer. Play Squid Game for real. Pull off a heist. Travel through time. Coming 2029 to Orlando, Florida.</p>
+      </div>
+      <div class="aida-section">
+        <div class="aida-label">I - Interest</div>
+        <h3>4 Fully Themed Zones, One Massive Park</h3>
+        <p>Each zone is built around a different show with real rides, interactive games, themed food, and exclusive merch you can only find here.</p>
+      </div>
+      <div class="aida-section">
+        <div class="aida-label">D - Desire</div>
+        <h3>Be Part of the Story, Not Just a Viewer</h3>
+        <p>Wear the Dali mask. Walk through the Upside Down. Solve the cave in Winden. This is the experience fans have wanted since the shows first came out.</p>
+      </div>
+      <div class="aida-section">
+        <div class="aida-label">A - Action</div>
+        <h3>Join the Waitlist Now</h3>
+        <p>Sign up for early access to opening weekend tickets, exclusive merch drops, and VIP upgrade deals before anyone else.</p>
+      </div>
+      <div class="cta-btn">Get Early Access</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 6: OPERATIONS PLAN -->
+<div id="p6" class="page">
+  <div class="hero hero-bg-6">
+    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80" alt="Operations" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Operations Plan</div>
+      <h1>How the Park Runs</h1>
+      <p>Day-to-day logistics, tech, locations, and supply chain</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Day-to-Day <span>Logistics</span></h2>
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">🕗</div>
+        <div><h5>Hours</h5><p>Open 9am to 11pm daily. Extended weekend and holiday hours. Night events in darker zones like the Upside Down.</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🎭</div>
+        <div><h5>Live Shows</h5><p>Daily character performances, stunt shows, and live game events scheduled throughout the day.</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🍔</div>
+        <div><h5>Food</h5><p>Each zone has its own themed restaurants: Hawkins Diner, Squid Game Cafeteria, Dali Cantina, and Winden Bakery.</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🛍️</div>
+        <div><h5>Merchandise</h5><p>Merch stores in every zone with costumes, collectibles, and park-exclusive items.</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Technology</h2>
+    <div class="photo-grid">
+      <img src="https://images.unsplash.com/photo-1592478411213-6153e4ebc07d?w=400&q=80" alt="VR tech" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=400&q=80" alt="Tech" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?w=400&q=80" alt="App" onerror="this.style.display='none'">
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-body"><h4>📱 Netflix World App</h4><p>Digital tickets, live wait times, food ordering, and AR features that unlock when you enter each zone.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🥽 AR and VR</h4><p>VR rides, AR scavenger hunts, and projection mapping used throughout the park.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>💳 Wristbands</h4><p>Cashless tap-to-pay wristbands loaded at entry for all purchases inside the park.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>📹 Crowd Management</h4><p>AI cameras monitor crowd flow and help security manage the park safely in real time.</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Locations and <span>Supply Chain</span></h2>
+    <div class="two-col-layout">
+      <div>
+        <h3>First Location</h3>
+        <div class="highlight">
+          <h4>Orlando, Florida</h4>
+          <p>Orlando is home to Disney World and Universal Studios and gets over 30 million tourists a year. Netflix World will be on International Drive, right in the middle of the tourist area.</p>
+        </div>
+        <h3 style="margin-top:20px;">Future Locations</h3>
+        <div class="pill-list">
+          <span class="pill red">London, UK (2031)</span>
+          <span class="pill red">Seoul, South Korea (2032)</span>
+          <span class="pill red">Madrid, Spain (2033)</span>
+          <span class="pill red">Tokyo, Japan (2034)</span>
+        </div>
+      </div>
+      <div>
+        <h3>Supply Chain</h3>
+        <div class="icon-row" style="margin-top:10px;">
+          <div class="icon-item">
+            <div class="icon-circle">🎡</div>
+            <div><h5>Rides</h5><p>Contracted with Intamin and Mack Rides for coasters and dark rides</p></div>
+          </div>
+        </div>
+        <div class="icon-row">
+          <div class="icon-item">
+            <div class="icon-circle">🍕</div>
+            <div><h5>Food</h5><p>Local and national food suppliers with themed menus for each zone</p></div>
+          </div>
+        </div>
+        <div class="icon-row">
+          <div class="icon-item">
+            <div class="icon-circle">👕</div>
+            <div><h5>Merchandise</h5><p>Licensed manufacturers making Netflix World exclusive products</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 7: HUMAN RESOURCES PLAN -->
+<div id="p7" class="page">
+  <div class="hero hero-bg-7">
+    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80" alt="Team" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Human Resources Plan</div>
+      <h1>The Team Behind the Park</h1>
+      <p>Staffing, roles, recruitment, and training</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Staffing <span>Numbers</span></h2>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">5,000+</div><div class="label">Full-Time Staff</div></div>
+      <div class="stat-box"><div class="num">2,500</div><div class="label">Part-Time and Seasonal</div></div>
+      <div class="stat-box"><div class="num">200+</div><div class="label">Managers</div></div>
+      <div class="stat-box"><div class="num">50+</div><div class="label">Executives</div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Job <span>Roles</span></h2>
+    <table class="data-table">
+      <thead>
+        <tr><th>Department</th><th>Roles</th><th>Staff Count</th><th>Requirements</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Park Operations</td><td>Ride operators, zone managers, crowd control</td><td>1,500</td><td>Safety training, guest service experience</td></tr>
+        <tr><td>Entertainment</td><td>Character actors, stunt performers, show staff</td><td>800</td><td>Acting, dance, or physical performance background</td></tr>
+        <tr><td>Food and Beverage</td><td>Chefs, cooks, servers, cashiers</td><td>1,200</td><td>Food safety certification</td></tr>
+        <tr><td>Retail</td><td>Merchandise store staff</td><td>600</td><td>Sales and customer service experience</td></tr>
+        <tr><td>Technology</td><td>IT staff, AR/VR techs, ride engineers</td><td>400</td><td>Tech or engineering background</td></tr>
+        <tr><td>Security</td><td>Security officers, first aid, park medics</td><td>300</td><td>Security or medical certification</td></tr>
+        <tr><td>Management</td><td>Zone directors, department heads</td><td>200</td><td>Business or theme park management experience</td></tr>
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <h2>Recruitment <span>Strategy</span></h2>
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">🌐</div>
+        <div><h5>Hiring Website</h5><p>NetflixWorldJobs.com with online applications and video interviews</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🎓</div>
+        <div><h5>School Partnerships</h5><p>Work with hospitality and drama programs to recruit new graduates</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🤝</div>
+        <div><h5>Industry Hiring</h5><p>Recruit experienced managers from Disney, Universal, and Six Flags</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">📣</div>
+        <div><h5>Fan Casting Calls</h5><p>Host casting events at conventions like Comic-Con for performer roles</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Training <span>Program</span></h2>
+    <div class="two-col-layout">
+      <div>
+        <h3>Netflix World Academy</h3>
+        <p>All new hires go through a 3-week training program before their first shift. It covers safety, guest experience, and learning the shows they will be working in every day.</p>
+        <div class="highlight">
+          <h4>Ongoing Growth</h4>
+          <p>Employees get regular performance reviews, access to Netflix's learning tools, and a clear path to move up from entry level to management.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card-grid" style="grid-template-columns:1fr;">
+          <div class="card">
+            <div class="card-body"><h4>Week 1 - Safety and Systems</h4><p>Emergency procedures, ride safety, and how the park's technology works.</p></div>
+          </div>
+          <div class="card">
+            <div class="card-body"><h4>Week 2 - Show Knowledge</h4><p>Staff watch the shows, study the characters, and learn the zone lore to improve the guest experience.</p></div>
+          </div>
+          <div class="card">
+            <div class="card-body"><h4>Week 3 - Guest Experience</h4><p>Practice handling real guest situations and pass a certification test before starting work.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 8: CSR -->
+<div id="p8" class="page">
+  <div class="hero hero-bg-8">
+    <img src="https://images.unsplash.com/photo-1542601906897-b17c5e5a6a5c?w=1200&q=80" alt="Green earth" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <div class="red-tag">Corporate Social Responsibility</div>
+      <h1>Doing the Right Thing</h1>
+      <p>How Netflix World handles social, environmental, and ethical responsibility</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Our <span>Commitment</span></h2>
+    <p>Netflix World is not just about fun. The park is built with responsibility in mind, from how it uses energy to how it treats its workers and the local community.</p>
+
+    <div class="divider"></div>
+
+    <h2>Environmental <span>Responsibility</span></h2>
+    <div class="photo-grid two-col">
+      <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=500&q=80" alt="Solar panels" onerror="this.style.display='none'">
+      <img src="https://images.unsplash.com/photo-1536147116438-62679a5e01f2?w=500&q=80" alt="Recycling" onerror="this.style.display='none'">
+    </div>
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">☀️</div>
+        <div><h5>Renewable Energy</h5><p>The park will run on solar and wind energy. On-site solar will cover at least 40% of power needs from day one.</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">♻️</div>
+        <div><h5>Zero Waste Goal</h5><p>Target of 90% landfill diversion by Year 3 through composting, recyclable packaging, and guest education.</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">💧</div>
+        <div><h5>Water Conservation</h5><p>Rainwater systems and efficient landscaping aim to cut water usage by 35% compared to similar parks.</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🌳</div>
+        <div><h5>Tree Planting</h5><p>One tree planted for every ticket sold, through a certified reforestation partner.</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Social <span>Responsibility</span></h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-body"><h4>🎓 Scholarships</h4><p>$2 million per year in scholarships for Orlando students going into hospitality, entertainment, or tech.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🏘️ Local Hiring</h4><p>At least 60% of entry-level jobs go to people from the local Orlando community.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>🎟️ Community Days</h4><p>Monthly reduced-price ticket days for low-income families and kids from underserved schools.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-body"><h4>♿ Accessibility</h4><p>Every ride and experience meets ADA standards with sensory-friendly hours and trained support staff.</p></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Ethical <span>Responsibility</span></h2>
+    <div class="icon-row">
+      <div class="icon-item">
+        <div class="icon-circle">⚖️</div>
+        <div><h5>Fair Pay</h5><p>All staff are paid above minimum wage with health benefits, paid time off, and a free Netflix subscription</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🔍</div>
+        <div><h5>Ethical Suppliers</h5><p>All merchandise suppliers go through an audit to make sure they follow fair labor practices</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🌍</div>
+        <div><h5>Cultural Respect</h5><p>International zones are designed with help from creators and cultural consultants from those countries</p></div>
+      </div>
+      <div class="icon-item">
+        <div class="icon-circle">🛡️</div>
+        <div><h5>Data Privacy</h5><p>Guest data from the app and ticketing system is never sold, and guests can control what they share</p></div>
+      </div>
+    </div>
+
+    <div class="highlight" style="margin-top:30px;">
+      <h4>Accountability</h4>
+      <p>Netflix World will publish a yearly public CSR report so guests, employees, and the community can see if the park is actually following through on these commitments.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
